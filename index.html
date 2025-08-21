@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>staffpro Locaux - Premium</title>
+    <meta name="description" content="Services locaux de qualité : impression, réparation, conception. Profitez de notre expertise.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#0f172a',
+                        accent: '#f43f5e',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.6s ease-out forwards',
+                        'scale-in': 'scaleIn 0.7s ease-out forwards',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.2.47/dist/vue.global.prod.js"></script>
+    
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <style type="text/css">
+        :root {
+            --primary: #2563eb;
+            --secondary: #0f172a;
+            --accent: #f43f5e;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #334155;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Animations personnalisées */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* Animation du cercle futuriste */
+        @keyframes circleExpansion {
+            0% {
+                clip-path: circle(0% at 50% 50%);
+                opacity: 0;
+            }
+            100% {
+                clip-path: circle(100% at 50% 50%);
+                opacity: 1;
+            }
+        }
+        
+        .circle-reveal {
+            animation: circleExpansion 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        
+        /* Animation de ligne futuriste */
+        @keyframes lineReveal {
+            0% {
+                transform: scaleX(0);
+                transform-origin: left;
+            }
+            100% {
+                transform: scaleX(1);
+                transform-origin: left;
+            }
+        }
+        
+        .line-reveal {
+            position: relative;
+        }
+        
+        .line-reveal::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: lineReveal 1s ease forwards;
+            animation-delay: 0.5s;
+        }
+        
+        /* Animation de grille futuriste */
+        @keyframes gridReveal {
+            0% {
+                opacity: 0;
+                transform: perspective(800px) rotateX(45deg) translateY(50px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(800px) rotateX(0) translateY(0) scale(1);
+            }
+        }
+        
+        .grid-reveal {
+            animation: gridReveal 1s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        
+        /* Animation de particules */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+        }
+        
+        /* Hero section avec effet parallaxe */
+        .hero {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Navigation sticky */
+        .sticky-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        /* Amélioration de l'accessibilité */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Style pour le focus pour l'accessibilité */
+        button:focus,
+        a:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <div id="app">
+        <!-- Header / Navigation -->
+       <header 
+  class="sticky top-0 z-50 bg-white py-4 transition-shadow"
+  :class="{ 'shadow-lg': scrolled }"
+>
+  <div class="container mx-auto px-4 md:px-6">
+    <div class="flex items-center justify-between">
+      
+      <!-- Logo -->
+      <img src="logostaffpr.jpeg" class="w-12 h-auto" alt="Logo">
+
+      <!-- Mobile menu button -->
+      <button 
+        @click="toggleMobileMenu" 
+        class="md:hidden text-secondary p-2 rounded-lg hover:bg-gray-100 transition-colors" 
+        :aria-expanded="mobileMenuOpen.toString()"
+        aria-label="Ouvrir le menu"
+      >
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center space-x-8" role="navigation">
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors">Accueil</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors">Boutique</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors">Services</a>
+        <a href="#" class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">Prendre RDV</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors">À propos</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors">Contact</a>
+        
+        <!-- Language Switch -->
+        <div class="flex items-center space-x-4">
+          <a href="#" class="text-secondary hover:text-primary transition-colors">FR</a>
+          <span class="text-gray-300">|</span>
+          <a href="#" class="text-secondary hover:text-primary transition-colors">HT</a>
+        </div>
+      </nav>
+
+      <!-- Desktop Icons -->
+      <div class="hidden md:flex items-center space-x-4">
+        <a href="#" class="p-2 text-secondary hover:text-primary transition-colors" aria-label="Panier">
+          <i class="fas fa-shopping-cart text-xl"></i>
+        </a>
+        <a href="#" class="p-2 text-secondary hover:text-primary transition-colors" aria-label="Compte">
+          <i class="fas fa-user text-xl"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div v-if="mobileMenuOpen" class="md:hidden mt-4 py-4 border-t border-gray-200">
+      <div class="flex flex-col space-y-4">
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors py-2">Accueil</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors py-2">Boutique</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors py-2">Services</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors py-2">Prendre RDV</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors py-2">À propos</a>
+        <a href="#" class="text-secondary font-medium hover:text-primary transition-colors py-2">Contact</a>
+        
+        <!-- Lang Switch -->
+        <div class="flex items-center space-x-4 pt-4">
+          <a href="#" class="text-secondary hover:text-primary transition-colors">FR</a>
+          <span class="text-gray-300">|</span>
+          <a href="#" class="text-secondary hover:text-primary transition-colors">HT</a>
+        </div>
+
+        <!-- Icons -->
+        <div class="flex items-center space-x-4 pt-4">
+          <a href="#" class="p-2 text-secondary hover:text-primary transition-colors flex items-center" aria-label="Panier">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span class="ml-2">Panier</span>
+          </a>
+          <a href="#" class="p-2 text-secondary hover:text-primary transition-colors flex items-center" aria-label="Compte">
+            <i class="fas fa-user text-xl"></i>
+            <span class="ml-2">Compte</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+        <main>
+            <!-- Hero Section -->
+            <section class="hero min-h-screen flex items-center justify-center relative py-20">
+                <div class="particles" id="particles-container"></div>
+                
+                <div class="container mx-auto px-4 md:px-6 hero-content text-center text-white">
+                    <h1 class="text-4xl md:text-6xl font-heading font-bold mb-6 line-reveal">staffpro locaux, en toute simplicité</h1>
+                    <p class="text-xl md:text-2xl mb-10 max-w-2xl mx-auto opacity-90">Des solutions professionnelles pour tous vos besoins quotidiens et technologiques</p>
+                    
+                    <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                        <a href="#" class="bg-white text-primary px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-colors shadow-lg transform hover:-translate-y-1 transition-transform duration-300">
+                            Acheter un produit
+                        </a>
+                        <a href="#" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-primary transition-colors duration-300">
+                            Prendre rendez-vous
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+                    <a href="#about" class="text-white text-4xl" aria-label="Aller à la section suivante">
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section id="about" class="py-20 bg-gray-50">
+                <div class="container mx-auto px-4 md:px-6">
+                    <div class="text-center mb-16 section">
+                        <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6 line-reveal">Qui sommes-nous ?</h2>
+                        <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                            Nous sommes votre partenaire de confiance pour tous vos besoins en services locaux. 
+                            Avec des années d'expertise et un engagement envers la qualité, nous nous efforçons 
+                            de vous offrir des solutions rapides, efficaces et abordables.
+                        </p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-8 section">
+                        <!-- Service 1 -->
+                        <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2">
+                            <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-primary text-2xl mb-6">
+                                <i class="fas fa-print"></i>
+                            </div>
+                            <h3 class="text-xl font-heading font-bold mb-4">Services immédiats</h3>
+                            <p class="text-gray-600 mb-6">
+                                Impression, scan, plastification et photos passeport disponibles immédiatement en boutique.
+                            </p>
+                            <a href="#" class="text-primary font-semibold flex items-center group">
+                                Prendre RDV
+                                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                        
+                        <!-- Service 2 -->
+                        <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2">
+                            <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-primary text-2xl mb-6">
+                                <i class="fas fa-tshirt"></i>
+                            </div>
+                            <h3 class="text-xl font-heading font-bold mb-4">Services sur commande</h3>
+                            <p class="text-gray-600 mb-6">
+                                Personnalisation de t-shirts, mugs et impression grand format sur demande.
+                            </p>
+                            <a href="#" class="text-primary font-semibold flex items-center group">
+                                Prendre RDV
+                                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                        
+                        <!-- Service 3 -->
+                        <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2">
+                            <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-primary text-2xl mb-6">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h3 class="text-xl font-heading font-bold mb-4">Services techniques</h3>
+                            <p class="text-gray-600 mb-6">
+                                Réparation de téléphones et laptops par des techniciens qualifiés et expérimentés.
+                            </p>
+                            <a href="#" class="text-primary font-semibold flex items-center group">
+                                Prendre RDV
+                                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section class="py-20">
+                <div class="container mx-auto px-4 md:px-6">
+                    <div class="text-center mb-16 section">
+                        <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6 line-reveal">Produits populaires</h2>
+                        <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                            Découvrez nos produits les plus appréciés par nos clients. Qualité garantie et prix compétitifs.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 section">
+                        <!-- Product 1 -->
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 group">
+                            <div class="h-48 bg-gray-200 overflow-hidden">
+                                <div class="w-full h-full bg-gradient-to-r from-blue-400 to-indigo-600 flex items-center justify-center">
+                                    <i class="fas fa-mobile-alt text-white text-6xl"></i>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-heading font-bold mb-2">Smartphone Premium</h3>
+                                <p class="text-gray-600 mb-4">Hautes performances et appareil photo exceptionnel</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl font-bold text-secondary">599$</span>
+                                    <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                                        Ajouter au panier
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Product 2 -->
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 group">
+                            <div class="h-48 bg-gray-200 overflow-hidden">
+                                <div class="w-full h-full bg-gradient-to-r from-green-400 to-teal-600 flex items-center justify-center">
+                                    <i class="fas fa-laptop text-white text-6xl"></i>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-heading font-bold mb-2">Laptop Professionnel</h3>
+                                <p class="text-gray-600 mb-4">Parfait pour le travail et le divertissement</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl font-bold text-secondary">899$</span>
+                                    <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                                        Ajouter au panier
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Product 3 -->
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 group">
+                            <div class="h-48 bg-gray-200 overflow-hidden">
+                                <div class="w-full h-full bg-gradient-to-r from-purple-400 to-pink-600 flex items-center justify-center">
+                                    <i class="fas fa-headphones text-white text-6xl"></i>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-heading font-bold mb-2">Écouteurs Bluetooth</h3>
+                                <p class="text-gray-600 mb-4">Son immersif et confort exceptionnel</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl font-bold text-secondary">129$</span>
+                                    <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                                        Ajouter au panier
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-12 section">
+                        <a href="#" class="inline-flex items-center justify-center px-8 py-4 border border-transparent text-base font-medium rounded-lg text-white bg-primary hover:bg-blue-700 transition-colors md:py-4 md:text-lg md:px-10">
+                            Voir toute la boutique
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonials Section -->
+            <section class="py-20 bg-gray-50">
+                <div class="container mx-auto px-4 md:px-6">
+                    <div class="text-center mb-16 section">
+                        <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6 line-reveal">Ce que disent nos clients</h2>
+                        <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                            La satisfaction de nos clients est notre priorité. Découvrez leurs expériences avec nos services.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 section">
+                        <!-- Testimonial 1 -->
+                        <div class="bg-white p-8 rounded-2xl shadow-lg">
+                            <div class="flex items-center mb-6">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-primary text-xl font-bold mr-4">M</div>
+                                <div>
+                                    <h4 class="font-heading font-bold">Marie L.</h4>
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 italic">
+                                "Service rapide et professionnel. J'ai fait réparer mon téléphone en moins d'une heure et le prix était très raisonnable. Je recommande vivement !"
+                            </p>
+                        </div>
+                        
+                        <!-- Testimonial 2 -->
+                        <div class="bg-white p-8 rounded-2xl shadow-lg">
+                            <div class="flex items-center mb-6">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-primary text-xl font-bold mr-4">P</div>
+                                <div>
+                                    <h4 class="font-heading font-bold">Pierre D.</h4>
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 italic">
+                                "J'ai commandé des t-shirts personnalisés pour mon entreprise et le résultat était parfait. Qualité d'impression exceptionnelle et délais respectés."
+                            </p>
+                        </div>
+                        
+                        <!-- Testimonial 3 -->
+                        <div class="bg-white p-8 rounded-2xl shadow-lg">
+                            <div class="flex items-center mb-6">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-primary text-xl font-bold mr-4">S</div>
+                                <div>
+                                    <h4 class="font-heading font-bold">Sophie T.</h4>
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 italic">
+                                "J'ai eu besoin de photos passeport en urgence et ils ont été très arrangeants. Service impeccable et prix très correct. Je reviendrai sans hésiter."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section class="py-20">
+                <div class="container mx-auto px-4 md:px-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="section">
+                            <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6 line-reveal">Contactez-nous</h2>
+                            <p class="text-lg text-gray-600 mb-8">
+                                Une question, un projet ? N'hésitez pas à nous contacter. Notre équipe est à votre écoute pour vous apporter la meilleure solution.
+                            </p>
+                            
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-4 flex-shrink-0">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-heading font-bold text-lg">Téléphone</h3>
+                                        <p class="text-gray-600">+509 0000=0000</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-4 flex-shrink-0">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-heading font-bold text-lg">Email</h3>
+                                        <p class="text-gray-600">contact@staffpro.fr</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary mr-4 flex-shrink-0">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-heading font-bold text-lg">Adresse</h3>
+                                        <p class="text-gray-600">P-A-P, Haiti</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-8 rounded-2xl shadow-lg section">
+                            <h3 class="text-2xl font-heading font-bold mb-6">Envoyez-nous un message</h3>
+                            <form class="space-y-6">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
+                                    <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-colors" placeholder="Votre nom">
+                                </div>
+                                
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                    <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-colors" placeholder="Votre email">
+                                </div>
+                                
+                                <div>
+                                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                                    <textarea id="message" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-colors" placeholder="Votre message"></textarea>
+                                </div>
+                                
+                                <button type="submit" class="w-full bg-primary text-white px-6 py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors">
+                                    Envoyer le message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Newsletter Section -->
+            <section class="py-16 bg-primary text-white">
+                <div class="container mx-auto px-4 md:px-6">
+                    <div class="max-w-3xl mx-auto text-center section">
+                        <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6">Restez informé</h2>
+                        <p class="text-lg opacity-90 mb-8">
+                            Inscrivez-vous à notre newsletter pour recevoir nos offres exclusives et actualités.
+                        </p>
+                        
+                        <form class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
+                            <input type="email" placeholder="Votre email" class="flex-grow px-4 py-3 rounded-lg text-gray-900 outline-none focus:ring-2 focus:ring-white">
+                            <button type="submit" class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors whitespace-nowrap">
+                                Recevoir nos offres
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-secondary text-white py-12">
+            <div class="container mx-auto px-4 md:px-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div>
+                        <a href="#" class="flex items-center space-x-2 mb-6">
+                            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xl">M</div>
+                            <span class="text-xl font-heading font-bold">staffpro</span>
+                        </a>
+                        <p class="text-gray-400 mb-6">
+                            Solutions professionnelles pour tous vos besoins quotidiens et technologiques.
+                        </p>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Facebook">
+                                <i class="fab fa-facebook-f text-lg"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Instagram">
+                                <i class="fab fa-instagram text-lg"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Twitter">
+                                <i class="fab fa-twitter text-lg"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="LinkedIn">
+                                <i class="fab fa-linkedin-in text-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-heading font-bold mb-6">Liens rapides</h3>
+                        <ul class="space-y-3">
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Accueil</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Boutique</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Prendre RDV</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Contact</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Mentions légales</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-heading font-bold mb-6">Services</h3>
+                        <ul class="space-y-3">
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Services immédiats</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Services sur commande</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Services techniques</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Réparation téléphone</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Réparation laptop</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-heading font-bold mb-6">Contact</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <i class="fas fa-map-marker-alt text-gray-400 mt-1 mr-3"></i>
+                                <span class="text-gray-400">P-A-P</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-phone text-gray-400 mt-1 mr-3"></i>
+                                <span class="text-gray-400">509 0000-0000</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-envelope text-gray-400 mt-1 mr-3"></i>
+                                <span class="text-gray-400">contact@staffpro.fr</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-400 text-sm mb-4 md:mb-0">
+                        &copy; 2025 staffpro. Tous droits réservés.
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-400 text-sm">Langue :</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">FR</a>
+                        <span class="text-gray-400">|</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">HT</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Chat Icon -->
+        <div class="fixed bottom-6 right-6 z-50">
+            <button class="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:bg-blue-700 transition-colors" aria-label="Ouvrir le chat">
+                <i class="fas fa-comments text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration Vue.js
+        const app = Vue.createApp({
+            data() {
+                return {
+                    mobileMenuOpen: false,
+                    scrolled: false
+                }
+            },
+            methods: {
+                toggleMobileMenu() {
+                    this.mobileMenuOpen = !this.mobileMenuOpen;
+                },
+                handleScroll() {
+                    this.scrolled = window.scrollY > 50;
+                }
+            },
+            mounted() {
+                window.addEventListener('scroll', this.handleScroll);
+                
+                // Initialiser les animations de scroll
+                this.$nextTick(() => {
+                    initScrollAnimations();
+                    createParticles();
+                });
+            },
+            beforeUnmount() {
+                window.removeEventListener('scroll', this.handleScroll);
+            }
+        }).mount('#app');
+
+        // Fonctions d'animation
+        function initScrollAnimations() {
+            const sections = document.querySelectorAll('.section');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        
+                        // Animation supplémentaire avec Anime.js pour un effet premium
+                        if (entry.target.classList.contains('circle-reveal')) {
+                            anime({
+                                targets: entry.target,
+                                scale: [0.9, 1],
+                                opacity: [0, 1],
+                                duration: 1000,
+                                easing: 'easeOutCubic'
+                            });
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // Animation spécifique pour les titres avec la classe line-reveal
+            const lineTitles = document.querySelectorAll('.line-reveal');
+            lineTitles.forEach(title => {
+                observer.observe(title);
+            });
+        }
+        
+        // Création des particules pour l'effet futuriste
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            if (!container) return;
+            
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Position aléatoire
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                
+                // Taille aléatoire
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Opacité aléatoire
+                const opacity = Math.random() * 0.5 + 0.1;
+                particle.style.opacity = opacity;
+                
+                container.appendChild(particle);
+                
+                // Animation de la particule
+                animateParticle(particle);
+            }
+        }
+        
+        function animateParticle(particle) {
+            const duration = Math.random() * 10000 + 5000;
+            
+            anime({
+                targets: particle,
+                translateX: () => {
+                    return anime.random(-50, 50);
+                },
+                translateY: () => {
+                    return anime.random(-50, 50);
+                },
+                opacity: () => {
+                    return anime.random(0.1, 0.5);
+                },
+                duration: duration,
+                easing: 'easeInOutQuad',
+                complete: () => {
+                    animateParticle(particle);
+                }
+            });
+        }
+        
+        // Animation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animation du hero
+            anime.timeline({
+                easing: 'easeOutExpo'
+            })
+            .add({
+                targets: '.hero h1',
+                opacity: [0, 1],
+                translateY: [50, 0],
+                duration: 1200
+            })
+            .add({
+                targets: '.hero p',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 1000
+            }, '-=800')
+            .add({
+                targets: '.hero a',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 800,
+                delay: anime.stagger(200)
+            }, '-=600');
+        });
+    </script>
+</body>
+</html>
